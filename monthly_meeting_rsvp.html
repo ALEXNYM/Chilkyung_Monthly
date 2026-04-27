@@ -1,0 +1,263 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>월례회 RSVP</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+body{font-family:var(--font-sans,sans-serif);font-size:15px;color:var(--color-text-primary);background:var(--color-background-tertiary,#f5f5f3);min-height:100vh;max-width:480px;margin:0 auto}
+.header{background:var(--color-background-primary);border-bottom:0.5px solid var(--color-border-tertiary);padding:16px 20px 12px;position:sticky;top:0;z-index:10}
+.header h1{font-size:18px;font-weight:500}
+.header .sub{font-size:13px;color:var(--color-text-secondary);margin-top:2px}
+.tab-bar{display:flex;border-bottom:0.5px solid var(--color-border-tertiary);background:var(--color-background-primary)}
+.tab{flex:1;padding:12px 0;font-size:14px;text-align:center;border:none;background:none;color:var(--color-text-secondary);cursor:pointer;border-bottom:2px solid transparent;margin-bottom:-1px}
+.tab.active{color:var(--color-text-primary);border-bottom:2px solid var(--color-text-primary);font-weight:500}
+.content{padding:16px}
+.card{background:var(--color-background-primary);border:0.5px solid var(--color-border-tertiary);border-radius:var(--border-radius-lg,12px);padding:16px;margin-bottom:12px}
+.form-row{margin-bottom:14px}
+.form-row label{display:block;font-size:13px;color:var(--color-text-secondary);margin-bottom:6px}
+.form-row input{width:100%;padding:12px 14px;border:0.5px solid var(--color-border-secondary);border-radius:var(--border-radius-md,8px);font-size:16px;background:var(--color-background-primary);color:var(--color-text-primary);-webkit-appearance:none}
+.form-row input:focus{outline:none;border-color:var(--color-border-primary)}
+.rsvp-btns{display:flex;gap:8px;margin-bottom:14px}
+.rsvp-btn{flex:1;padding:14px 0;border:0.5px solid var(--color-border-secondary);border-radius:var(--border-radius-md,8px);font-size:15px;cursor:pointer;background:var(--color-background-secondary);color:var(--color-text-secondary);transition:all .15s;font-weight:400}
+.rsvp-btn.sel-attend{background:#E1F5EE;color:#0F6E56;border-color:#5DCAA5;font-weight:500}
+.rsvp-btn.sel-absent{background:#FCEBEB;color:#A32D2D;border-color:#E24B4A;font-weight:500}
+.rsvp-btn.sel-tbd{background:#FAEEDA;color:#854F0B;border-color:#EF9F27;font-weight:500}
+.submit-btn{width:100%;padding:14px;background:var(--color-text-primary);color:var(--color-background-primary);border:none;border-radius:var(--border-radius-md,8px);font-size:16px;cursor:pointer;font-weight:500}
+.submit-btn:active{opacity:.8}
+.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-bottom:14px}
+.stat{background:var(--color-background-secondary);border-radius:var(--border-radius-md,8px);padding:12px 8px;text-align:center}
+.stat .num{font-size:24px;font-weight:500}
+.stat .lbl{font-size:12px;color:var(--color-text-secondary);margin-top:2px}
+.attend-num{color:#1D9E75}
+.absent-num{color:#E24B4A}
+.tbd-num{color:#BA7517}
+.list{display:flex;flex-direction:column;gap:0}
+.list-item{display:flex;align-items:center;padding:12px 0;border-bottom:0.5px solid var(--color-border-tertiary)}
+.list-item:last-child{border-bottom:none}
+.item-idx{font-size:12px;color:var(--color-text-secondary);width:24px;flex-shrink:0}
+.item-name{flex:1;font-size:15px}
+.item-time{font-size:12px;color:var(--color-text-secondary);margin-right:8px}
+.badge{display:inline-block;padding:3px 10px;border-radius:99px;font-size:12px;font-weight:500}
+.b-attend{background:#E1F5EE;color:#0F6E56}
+.b-absent{background:#FCEBEB;color:#A32D2D}
+.b-tbd{background:#FAEEDA;color:#854F0B}
+.del-btn{font-size:12px;color:var(--color-text-secondary);border:none;background:none;cursor:pointer;padding:6px 8px;border-radius:4px;flex-shrink:0}
+.del-btn:active{background:var(--color-background-danger,#FCEBEB);color:#A32D2D}
+.link-box{background:var(--color-background-secondary);border:0.5px solid var(--color-border-tertiary);border-radius:var(--border-radius-md,8px);padding:12px;margin-bottom:12px}
+.link-url{font-size:12px;color:var(--color-text-secondary);word-break:break-all;margin-bottom:8px}
+.copy-btn{width:100%;padding:10px;font-size:14px;border:0.5px solid var(--color-border-secondary);border-radius:var(--border-radius-md,8px);background:var(--color-background-primary);color:var(--color-text-primary);cursor:pointer}
+.copy-btn:active{background:var(--color-background-secondary)}
+.notice{font-size:14px;color:var(--color-text-secondary);text-align:center;padding:2rem 0}
+.section-label{font-size:13px;font-weight:500;color:var(--color-text-secondary);margin-bottom:10px}
+.toast{position:fixed;bottom:32px;left:50%;transform:translateX(-50%);background:var(--color-text-primary);color:var(--color-background-primary);padding:10px 20px;border-radius:99px;font-size:13px;opacity:0;transition:opacity .3s;pointer-events:none;z-index:100;white-space:nowrap}
+.toast.show{opacity:1}
+.page{display:none}.page.active{display:block}
+</style>
+</head>
+<body>
+<div class="toast" id="toast"></div>
+
+<div class="header">
+  <h1 id="r-title">월례회</h1>
+  <div class="sub" id="r-date"></div>
+</div>
+
+<div class="tab-bar">
+  <button class="tab active" id="tab-respond" onclick="switchPage('respond')">참석 응답</button>
+  <button class="tab" id="tab-list" onclick="switchPage('list')">참석자 현황</button>
+  <button class="tab" id="tab-admin" onclick="switchPage('admin')">관리자</button>
+</div>
+
+<div class="page active" id="page-respond">
+  <div class="content">
+    <div class="card">
+      <div class="form-row">
+        <label>이름</label>
+        <input type="text" id="r-name" placeholder="성함을 입력하세요" autocomplete="name">
+      </div>
+      <div class="section-label">참석 여부</div>
+      <div class="rsvp-btns">
+        <button class="rsvp-btn" id="btn-attend" onclick="selectStatus('attend')">참석</button>
+        <button class="rsvp-btn" id="btn-absent" onclick="selectStatus('absent')">불참</button>
+        <button class="rsvp-btn" id="btn-tbd" onclick="selectStatus('tbd')">미정</button>
+      </div>
+      <button class="submit-btn" onclick="submitRsvp()">제출</button>
+    </div>
+  </div>
+</div>
+
+<div class="page" id="page-list">
+  <div class="content">
+    <div class="card">
+      <div class="stats" id="l-stats"></div>
+    </div>
+    <div class="card">
+      <div class="section-label">전체 명단</div>
+      <div class="list" id="l-list"></div>
+      <div class="notice" id="l-empty">아직 응답이 없습니다</div>
+    </div>
+  </div>
+</div>
+
+<div class="page" id="page-admin">
+  <div class="content">
+    <div class="card">
+      <div class="section-label">회의 정보</div>
+      <div class="form-row">
+        <label>회의 이름</label>
+        <input type="text" id="a-title" placeholder="예: 2025년 5월 월례회">
+      </div>
+      <div class="form-row" style="margin-bottom:14px">
+        <label>날짜</label>
+        <input type="date" id="a-date">
+      </div>
+      <button class="submit-btn" onclick="saveSettings()">저장</button>
+    </div>
+
+    <div class="card">
+      <div class="section-label">응답 링크</div>
+      <div class="link-box">
+        <div class="link-url" id="a-link">설정을 저장하면 링크가 생성됩니다</div>
+        <button class="copy-btn" onclick="copyLink()">링크 복사</button>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="stats" id="a-stats"></div>
+      <div class="section-label" style="margin-top:4px">응답 관리</div>
+      <div class="list" id="a-list"></div>
+      <div class="notice" id="a-empty">아직 응답이 없습니다</div>
+    </div>
+  </div>
+</div>
+
+<script>
+const KEY_S='rsvp_settings', KEY_R='rsvp_responses';
+let sel=null, settings={title:'월례회',date:''}, responses=[];
+
+async function load(){
+  try{const s=await window.storage.get(KEY_S);if(s)settings=JSON.parse(s.value)}catch(e){}
+  try{const r=await window.storage.get(KEY_R);if(r)responses=JSON.parse(r.value)}catch(e){}
+  applySettings();renderAll();
+}
+
+function applySettings(){
+  document.getElementById('r-title').textContent=settings.title||'월례회';
+  document.getElementById('r-date').textContent=settings.date?formatDate(settings.date):'';
+  document.getElementById('a-title').value=settings.title||'';
+  document.getElementById('a-date').value=settings.date||'';
+  document.getElementById('a-link').textContent=settings.title
+    ?location.href.split('?')[0]+'?rsvp='+encodeURIComponent(settings.title)
+    :'설정을 저장하면 링크가 생성됩니다';
+}
+
+function formatDate(d){
+  const dt=new Date(d);
+  return dt.getFullYear()+'년 '+(dt.getMonth()+1)+'월 '+dt.getDate()+'일';
+}
+
+function selectStatus(s){
+  sel=s;
+  ['attend','absent','tbd'].forEach(x=>{
+    document.getElementById('btn-'+x).className='rsvp-btn'+(x===s?' sel-'+x:'');
+  });
+}
+
+async function submitRsvp(){
+  const name=document.getElementById('r-name').value.trim();
+  if(!name){showToast('이름을 입력해 주세요');return;}
+  if(!sel){showToast('참석 여부를 선택해 주세요');return;}
+  const now=new Date();
+  const time=now.getHours().toString().padStart(2,'0')+':'+now.getMinutes().toString().padStart(2,'0');
+  const idx=responses.findIndex(r=>r.name===name);
+  const entry={name,status:sel,time};
+  if(idx>=0)responses[idx]=entry; else responses.push(entry);
+  await window.storage.set(KEY_R,JSON.stringify(responses));
+  showToast(name+'님 응답이 등록되었습니다');
+  document.getElementById('r-name').value='';
+  sel=null;
+  ['attend','absent','tbd'].forEach(x=>document.getElementById('btn-'+x).className='rsvp-btn');
+  renderAll();
+}
+
+async function saveSettings(){
+  settings.title=document.getElementById('a-title').value.trim()||'월례회';
+  settings.date=document.getElementById('a-date').value;
+  await window.storage.set(KEY_S,JSON.stringify(settings));
+  applySettings();showToast('설정이 저장되었습니다');
+}
+
+async function deleteEntry(i){
+  if(!confirm(responses[i].name+'님의 응답을 삭제할까요?'))return;
+  responses.splice(i,1);
+  await window.storage.set(KEY_R,JSON.stringify(responses));
+  renderAll();
+}
+
+const label={attend:'참석',absent:'불참',tbd:'미정'};
+const badge={attend:'b-attend',absent:'b-absent',tbd:'b-tbd'};
+
+function statsHtml(c){
+  return `<div class="stat"><div class="num attend-num">${c.attend}</div><div class="lbl">참석</div></div>
+<div class="stat"><div class="num absent-num">${c.absent}</div><div class="lbl">불참</div></div>
+<div class="stat"><div class="num tbd-num">${c.tbd}</div><div class="lbl">미정</div></div>`;
+}
+
+function renderAll(){
+  const c={attend:0,absent:0,tbd:0};
+  responses.forEach(r=>c[r.status]++);
+  document.getElementById('l-stats').innerHTML=statsHtml(c);
+  document.getElementById('a-stats').innerHTML=statsHtml(c);
+
+  const empty=responses.length===0;
+  document.getElementById('l-empty').style.display=empty?'block':'none';
+  document.getElementById('a-empty').style.display=empty?'block':'none';
+
+  const listHtml=responses.map((r,i)=>`
+    <div class="list-item">
+      <span class="item-idx">${i+1}</span>
+      <span class="item-name">${r.name}</span>
+      <span class="item-time">${r.time}</span>
+      <span class="badge ${badge[r.status]}">${label[r.status]}</span>
+    </div>`).join('');
+
+  document.getElementById('l-list').innerHTML=listHtml;
+
+  const adminHtml=responses.map((r,i)=>`
+    <div class="list-item">
+      <span class="item-idx">${i+1}</span>
+      <span class="item-name">${r.name}</span>
+      <span class="item-time">${r.time}</span>
+      <span class="badge ${badge[r.status]}">${label[r.status]}</span>
+      <button class="del-btn" onclick="deleteEntry(${i})">삭제</button>
+    </div>`).join('');
+
+  document.getElementById('a-list').innerHTML=adminHtml;
+}
+
+function switchPage(p){
+  ['respond','list','admin'].forEach(x=>{
+    document.getElementById('page-'+x).className='page'+(x===p?' active':'');
+    document.getElementById('tab-'+x).className='tab'+(x===p?' active':'');
+  });
+}
+
+function copyLink(){
+  const txt=document.getElementById('a-link').textContent;
+  navigator.clipboard.writeText(txt)
+    .then(()=>showToast('링크가 복사되었습니다'))
+    .catch(()=>showToast('복사 실패: 직접 복사해 주세요'));
+}
+
+function showToast(msg){
+  const t=document.getElementById('toast');
+  t.textContent=msg;t.classList.add('show');
+  setTimeout(()=>t.classList.remove('show'),2500);
+}
+
+load();
+</script>
+</body>
+</html>
